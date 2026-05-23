@@ -34,10 +34,10 @@ let currentUser = null;
 
 // EVSU Core Demo Student Dataset
 const defaultStudents = {
-    '2024-30474': { name: "Mark Anthony Labastida", dept: "College of Technology" },
-    '2025-20394': { name: "Sophia Marie Perez", dept: "College of Engineering" },
-    '2026-10842': { name: "John Lloyd Cabigon", dept: "College of Education" },
-    '2023-30112': { name: "Alyssa Jane Alvez", dept: "College of Business" }
+    '2024-00001': { name: "Mark Anthony Labastida", dept: "College of Technology" },
+    '2024-00002': { name: "Sophia Marie Perez", dept: "College of Engineering" },
+    '2024-00003': { name: "John Lloyd Cabigon", dept: "College of Education" },
+    '2024-00004': { name: "Alyssa Jane Alvez", dept: "College of Business" }
 };
 
 // Initialize Secure Authorization Module (RULE 3 compliance)
@@ -244,14 +244,22 @@ async function processSystemLogging(studentId, purpose, actionType) {
 
 async function handleNewRegistration(event) {
     event.preventDefault();
-    if (!auth.currentUser) return;
-
     const idVal = document.getElementById('reg-id').value.trim();
     const nameVal = document.getElementById('reg-name').value.trim();
     const deptVal = document.getElementById('reg-dept').value;
 
-    if (idVal && nameVal) {
-        try {
+    if (!idVal || !nameVal) {
+        showToast("Invalid Input", "Provide both an EVSU ID and full student name.", "error");
+        return;
+    }
+
+    try {
+        // If in offline simulator mode, persist to the local in-memory cache
+        if (!auth.currentUser && currentUser && currentUser.offline) {
+            studentSisDatabase[idVal] = { name: nameVal, dept: deptVal };
+            showToast("SIS Register (Local)", `${nameVal} added to local SIS cache as ${idVal}`, "success");
+            logIntegrationActivity(`SIS Local: Enrolled new student profile ${idVal} (offline mode).`);
+        } else {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', idVal);
             await setDoc(studentDocRef, {
                 name: nameVal,
@@ -259,14 +267,16 @@ async function handleNewRegistration(event) {
             });
             showToast("SIS Register Success", `${nameVal} enrolled under registry ID: ${idVal}`, "success");
             logIntegrationActivity(`SIS API Sync: Enrolled new student profile ${idVal}`);
-            closeRegistrationModal();
-            document.getElementById('student-id').value = idVal;
-            document.getElementById('generator-id-input').value = idVal;
-            updateGeneratedQR();
-        } catch (error) {
-            console.error("Student profile sync error: ", error);
-            showToast("Save failure", "Could not complete Cloud SIS registration.", "error");
         }
+
+        // Common UI updates after registration
+        closeRegistrationModal();
+        document.getElementById('student-id').value = idVal;
+        document.getElementById('generator-id-input').value = idVal;
+        updateGeneratedQR();
+    } catch (error) {
+        console.error("Student profile sync error: ", error);
+        showToast("Save failure", "Could not complete SIS registration.", "error");
     }
 }
 
@@ -545,15 +555,47 @@ function updateGeneratedQR() {
         tag.innerText = `ID: ${inputVal}`;
         qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(inputVal)}`;
     } else {
-        tag.innerText = "ID: 2024-30474";
-        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=2024-30474";
+        tag.innerText = "ID: 2024-00001";
+        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=2024-00001";
     }
 }
 
 function printMockQR() {
-    const idValue = document.getElementById('generator-id-input').value.trim() || "2024-30474";
-    showToast("Pass Sent to Print", `Mock sending barcode badge layout for ID: ${idValue}. Queue complete.`, "success");
-    logIntegrationActivity(`PrintService: Printed pass layout files for ID: ${idValue}.`);
+    const idValue = document.getElementById('generator-id-input').value.trim() || "2024-00001";
+    const qrImg = document.getElementById('qr-img');
+    const src = qrImg ? qrImg.src : null;
+    if (!src) {
+        showToast("QR Not Found", "No QR image available to download.", "error");
+        return;
+    }
+
+    // Try fetching the image as a blob and force download; fallback to opening the image in a new tab
+    (async () => {
+        try {
+            const res = await fetch(src, { mode: 'cors' });
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${idValue}-qr.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("QR Downloaded", `QR image for ${idValue} downloaded.`, "success");
+            logIntegrationActivity(`PrintService: Downloaded QR for ID: ${idValue}.`);
+        } catch (e) {
+            // Fallback: open image in new tab so mobile users can long-press to save
+            const a = document.createElement('a');
+            a.href = src;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast("Download Started", "If download didn't start, long-press the image to save it.", "info");
+            logIntegrationActivity(`PrintService: Fallback opened QR image for ID: ${idValue}.`);
+        }
+    })();
 }
 
 function scanCurrentGeneratedQR() {
@@ -776,8 +818,8 @@ window.addEventListener('load', async () => {
     document.getElementById('btn-run-sis-api').addEventListener('click', () => handleManualSandboxAPI('SIS'));
     document.getElementById('btn-run-gate-api').addEventListener('click', () => handleManualSandboxAPI('GATE'));
     document.getElementById('btn-run-sms-api').addEventListener('click', () => handleManualSandboxAPI('SMS'));
-    document.getElementById('scan-btn-1').addEventListener('click', () => triggerScannerUIFlash('2024-30474'));
-    document.getElementById('scan-btn-2').addEventListener('click', () => triggerScannerUIFlash('2025-20394'));
+    document.getElementById('scan-btn-1').addEventListener('click', () => triggerScannerUIFlash('2024-00001'));
+    document.getElementById('scan-btn-2').addEventListener('click', () => triggerScannerUIFlash('2024-00002'));
     document.getElementById('generator-id-input').addEventListener('keyup', updateGeneratedQR);
     document.getElementById('admin-search-input').addEventListener('keyup', filterAdminLogs);
     document.getElementById('admin-filter-dept').addEventListener('change', filterAdminLogs);
