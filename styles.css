@@ -1,0 +1,64 @@
+/* Global typography and page background */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f1f5f9;
+}
+
+/* Custom EVSU Maroon & Gold Color Utilities */
+.bg-evsu-maroon { background-color: #800000; }
+.hover\:bg-evsu-maroon-dark:hover { background-color: #600000; }
+.text-evsu-maroon { color: #800000; }
+.border-evsu-maroon { border-color: #800000; }
+.bg-evsu-gold { background-color: #eab308; }
+.text-evsu-gold { color: #eab308; }
+
+/* Pulse animation for scanning effect */
+@keyframes scan-line {
+    0% { top: 0%; }
+    50% { top: 100%; }
+    100% { top: 0%; }
+}
+.scanner-line {
+    animation: scan-line 2.5s linear infinite;
+}
+
+/* Custom scrollbar styles for terminal boxes */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+}
+
+/* API terminal response state styling */
+.api-terminal-success {
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+}
+.api-terminal-warning {
+    border-color: rgba(245, 158, 11, 0.35);
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
+}
+.api-terminal-error {
+    border-color: rgba(239, 68, 68, 0.35);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
+}
+.api-terminal-panel-success {
+    background-color: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.2);
+    color: #d1fae5 !important;
+}
+.api-terminal-panel-warning {
+    background-color: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.2);
+    color: #fde68a !important;
+}
+.api-terminal-panel-error {
+    background-color: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.2);
+    color: #fecaca !important;
+}

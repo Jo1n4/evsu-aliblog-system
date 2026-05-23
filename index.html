@@ -1,46 +1,22 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EVSU-OC Aliblog - Automated Library Logbook</title>
-    <!-- Tailwind CSS -->
+    <title>EVSU-OC Aliblog - Automated Library Logbook & API Sandbox</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome for beautiful professional icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts - Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        /* Custom EVSU Maroon & Gold Color Utility Fallbacks */
-        .bg-evsu-maroon { background-color: #800000; }
-        .text-evsu-maroon { color: #800000; }
-        .border-evsu-maroon { border-color: #800000; }
-        .bg-evsu-gold { background-color: #eab308; }
-        .text-evsu-gold { color: #eab308; }
-        
-        /* Pulse Animation for Scan Visual */
-        @keyframes scan-line {
-            0% { top: 0%; }
-            50% { top: 100%; }
-            100% { top: 0%; }
-        }
-        .scanner-line {
-            animation: scan-line 2s linear infinite;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body class="min-h-screen flex flex-col transition-colors duration-300">
 
     <!-- Navigation / Header -->
     <header class="bg-evsu-maroon text-white shadow-lg border-b-4 border-yellow-500 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <div class="bg-white p-1.5 rounded-full shadow-md">
-                    <!-- Custom SVG representation of EVSU crest/logo with book and flame -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3 w-full lg:w-auto">
+                <div class="bg-white p-1.5 rounded-full shadow-md flex-shrink-0">
+                    <!-- EVSU Crest Representation (SVG Book, Star, Flame, Wheel) -->
                     <svg class="w-10 h-10 text-evsu-maroon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="50" cy="50" r="45" fill="#800000" stroke="#eab308" stroke-width="4"/>
                         <path d="M30 65 L50 75 L70 65 L70 35 L50 25 L30 35 Z" fill="#eab308"/>
@@ -53,52 +29,53 @@
                     <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
                         EVSU-OC <span class="text-yellow-400 font-extrabold text-lg bg-red-950 px-2.5 py-0.5 rounded-md border border-red-800">ALIBLOG</span>
                     </h1>
-                    <p class="text-xs text-red-200 tracking-wider uppercase font-semibold">Automated Library Logbook System</p>
+                    <p class="text-[10px] sm:text-xs text-red-200 tracking-wider uppercase font-semibold">Automated Library Logbook & API Sandbox</p>
                 </div>
             </div>
             
-            <!-- Real-Time Status & Toggle -->
-            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
-                <!-- Database Connectivity Badge -->
-                <div id="db-status-badge" class="flex items-center gap-1.5 bg-red-950 px-2.5 py-1 rounded-md border border-red-800 text-[10px] text-amber-400 font-bold uppercase">
+            <!-- Real-Time Status Indicators & Tab Navigation -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                <div id="db-status-badge" class="flex items-center gap-1 bg-red-950 px-2.5 py-1 rounded-md border border-red-800 text-[9px] sm:text-[10px] text-amber-400 font-bold uppercase">
                     <i class="fa-solid fa-cloud animate-pulse"></i>
-                    <span id="db-status-text">Connecting to Cloud...</span>
+                    <span id="db-status-text">Connecting cloud...</span>
                 </div>
 
-                <!-- System Status Banner -->
-                <div class="flex items-center gap-2 bg-red-950 px-3 py-1.5 rounded-full text-xs border border-red-800 text-green-400">
-                    <span class="relative flex h-2.5 w-2.5">
+                <div class="flex items-center gap-2 bg-red-950 px-2.5 py-1 rounded-full text-[10px] sm:text-xs border border-red-800 text-green-400">
+                    <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                     </span>
-                    <span class="font-mono" id="live-timer">Loading Live Time...</span>
+                    <span class="font-mono" id="live-timer">Clock Syncing...</span>
                 </div>
                 
-                <!-- Role Selector Toggle -->
-                <div class="flex bg-red-950 p-1 rounded-lg border border-red-800">
-                    <button id="toggle-student-view" class="px-3.5 py-1.5 text-xs font-bold rounded-md transition-all duration-200 bg-yellow-500 text-red-950 shadow-sm flex items-center gap-1">
+                <!-- System Role & API Developer View Toggles -->
+                <div class="flex bg-red-950 p-1 rounded-lg border border-red-800 flex-wrap gap-1">
+                    <button id="toggle-student-view" class="px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-md transition-all duration-200 bg-yellow-500 text-red-950 shadow-sm flex items-center gap-1">
                         <i class="fa-solid fa-user-graduate"></i> Student Portal
                     </button>
-                    <button id="toggle-admin-view" class="px-3.5 py-1.5 text-xs font-semibold text-red-200 rounded-md transition-all duration-200 hover:text-white flex items-center gap-1">
+                    <button id="toggle-admin-view" class="px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-red-200 rounded-md transition-all duration-200 hover:text-white flex items-center gap-1">
                         <i class="fa-solid fa-users-cog"></i> Librarian Admin
+                    </button>
+                    <button id="toggle-api-view" class="px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-red-200 rounded-md transition-all duration-200 hover:text-white flex items-center gap-1">
+                        <i class="fa-solid fa-code"></i> API Sandbox
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main content dashboard area -->
+    <!-- Main Workspace Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        <!-- Live System Notification Toast/Alert System -->
+        <!-- Interactive Notification Toast -->
         <div id="system-toast" class="hidden fixed bottom-6 right-6 z-50 max-w-sm bg-slate-900 text-white rounded-xl shadow-2xl p-4 border border-slate-700 transform translate-y-2 transition-all duration-300">
             <div class="flex items-start gap-3">
                 <div id="toast-icon-wrapper" class="p-2 rounded-lg bg-green-500/20 text-green-400">
                     <i id="toast-icon" class="fa-solid fa-circle-check text-lg"></i>
                 </div>
                 <div class="flex-grow">
-                    <h4 id="toast-title" class="font-bold text-sm text-white">System Update</h4>
-                    <p id="toast-msg" class="text-xs text-slate-300 mt-0.5">Your action has been recorded successfully.</p>
+                    <h4 id="toast-title" class="font-bold text-sm text-white text-left">System Update</h4>
+                    <p id="toast-msg" class="text-xs text-slate-300 mt-0.5 text-left">Your action has been recorded.</p>
                 </div>
                 <button id="toast-close-btn" class="text-slate-400 hover:text-white transition-colors">
                     <i class="fa-solid fa-xmark"></i>
@@ -106,10 +83,10 @@
             </div>
         </div>
 
-        <!-- SECTION 1: STUDENT & VISITOR LOG PORTAL -->
+        <!-- SECTION 1: STUDENT & VISITOR Attendance logging -->
         <section id="student-view-container" class="space-y-6">
             
-            <!-- Welcome Alert & Dynamic Information banner -->
+            <!-- Welcome Banner and quick state display -->
             <div class="bg-gradient-to-r from-red-50 to-amber-50 rounded-2xl p-5 border border-red-100 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
                 <div class="flex items-center gap-4">
                     <div class="bg-red-100 p-3 rounded-xl text-evsu-maroon text-2xl hidden sm:block">
@@ -117,42 +94,41 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-red-950">Welcome to EVSU Ormoc Campus Library</h2>
-                        <p class="text-sm text-slate-600 mt-0.5">Log your attendance instantly. Enter your Student ID or scan your personal QR code below.</p>
+                        <p class="text-sm text-slate-600 mt-0.5">Automated logging portal. Scan your digital QR pass or key in your Student ID below.</p>
                     </div>
                 </div>
-                <!-- Mini Quick Analytics Stats -->
-                <div class="flex items-center gap-6 bg-white px-5 py-2.5 rounded-xl border border-red-100 shadow-xs">
+                
+                <div class="flex items-center gap-6 bg-white px-5 py-2.5 rounded-xl border border-red-100 shadow-sm w-full md:w-auto justify-around md:justify-start">
                     <div class="text-center">
-                        <span class="block text-xs font-semibold text-slate-500 uppercase">Library State</span>
-                        <span class="text-sm font-extrabold text-green-600 flex items-center justify-center gap-1.5">
+                        <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Library State</span>
+                        <span class="text-sm font-extrabold text-green-600 flex items-center justify-center gap-1.5 mt-0.5">
                             <i class="fa-solid fa-circle text-[8px] animate-pulse"></i> Open
                         </span>
                     </div>
                     <div class="border-l border-slate-200 h-8"></div>
                     <div class="text-center">
-                        <span class="block text-xs font-semibold text-slate-500 uppercase">Active Inside</span>
+                        <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Active Inside</span>
                         <span id="student-inside-count" class="text-lg font-black text-evsu-maroon">0</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Interactive Log Forms & Tools Grid -->
+            <!-- Grid: Form Logging, Virtual QR Scanner, and QR Card Generator -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
-                <!-- Left Column: Manual ID Log Entry Card -->
+                <!-- Column 1: Manual Input Attendance Card -->
                 <div class="lg:col-span-4 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-2 mb-4">
                             <span class="bg-red-50 text-evsu-maroon p-2 rounded-lg text-sm font-bold"><i class="fa-solid fa-fingerprint"></i></span>
-                            <h3 class="font-extrabold text-slate-900 text-base">Account Login & Logging</h3>
+                            <h3 class="font-extrabold text-slate-900 text-base">Keypad Entry Log</h3>
                         </div>
 
-                        <!-- Main Login / Time-In & Out Form -->
                         <form id="logbook-form" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Select Action</label>
+                                <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">Log Operation</label>
                                 <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg">
-                                    <button type="button" id="action-timein" class="py-1.5 text-xs font-bold rounded-md bg-white text-slate-900 shadow-xs transition-all duration-150">
+                                    <button type="button" id="action-timein" class="py-1.5 text-xs font-bold rounded-md bg-white text-slate-900 shadow-sm transition-all duration-150">
                                         Time-In
                                     </button>
                                     <button type="button" id="action-timeout" class="py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-all duration-150">
@@ -162,20 +138,20 @@
                             </div>
 
                             <div>
-                                <label for="student-id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Student / Visitor ID</label>
+                                <label for="student-id" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">Student / Visitor ID</label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                                         <i class="fa-solid fa-id-card"></i>
                                     </span>
                                     <input type="text" id="student-id" placeholder="e.g. 2024-30474" required
-                                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-red-800 transition-all duration-200">
+                                        class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-800 focus:bg-white transition-all duration-200">
                                 </div>
-                                <span class="text-[10px] text-slate-500 mt-1 block">Try default IDs: <span class="font-mono text-slate-700">2024-30474</span>, <span class="font-mono text-slate-700">2025-20394</span>, <span class="font-mono text-slate-700">2026-10842</span></span>
+                                <span class="text-[9px] text-slate-400 mt-1 block">Quick Sandbox IDs: <span class="font-mono text-slate-600 bg-slate-100 px-1 py-0.5 rounded">2024-30474</span>, <span class="font-mono text-slate-600 bg-slate-100 px-1 py-0.5 rounded">2025-20394</span></span>
                             </div>
 
                             <div>
-                                <label for="visit-purpose" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Purpose of Visit</label>
-                                <select id="visit-purpose" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-red-800 transition-all">
+                                <label for="visit-purpose" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">Purpose of Visit</label>
+                                <select id="visit-purpose" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-800 focus:bg-white transition-all">
                                     <option value="Research & Reference">Research & Reference</option>
                                     <option value="Self-Study">Self-Study</option>
                                     <option value="Internet / Computer Station">Internet / Computer Station</option>
@@ -184,80 +160,80 @@
                                 </select>
                             </div>
 
-                            <button type="submit" class="w-full bg-evsu-maroon hover:bg-red-950 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 text-sm mt-6">
+                            <button type="submit" class="w-full bg-evsu-maroon hover:bg-red-950 text-white font-bold py-2.5 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 text-sm mt-6">
                                 <i class="fa-solid fa-key"></i> Submit Log Record
                             </button>
                         </form>
                     </div>
 
-                    <!-- Sandbox Registration Tool -->
+                    <!-- Sandbox Registration Prompt -->
                     <div class="mt-6 pt-5 border-t border-slate-100 bg-slate-50 -mx-6 -mb-6 p-6 rounded-b-2xl">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-bold text-slate-800 uppercase">Interactive SIS Demo Simulator</span>
-                            <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-extrabold uppercase">Cloud SIS API</span>
+                            <span class="text-xs font-bold text-slate-800 uppercase">SIS Identity Registers</span>
+                            <span class="text-[9px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-extrabold uppercase">Cloud SIS API</span>
                         </div>
-                        <p class="text-xs text-slate-500 mb-3 leading-relaxed">Create and register a custom Student Profile. Records will save directly to the Cloud Database!</p>
-                        <button id="btn-open-register" class="w-full py-2 px-3 text-xs bg-white hover:bg-slate-100 text-slate-700 font-semibold border border-slate-200 rounded-lg shadow-2xs transition-all flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-user-plus text-slate-500"></i> Register New Student to SIS
+                        <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">Add a new student profile to verify registrations through the simulated REST API.</p>
+                        <button id="btn-open-register" class="w-full py-2 px-3 text-xs bg-white hover:bg-slate-100 text-slate-700 font-semibold border border-slate-200 rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-user-plus text-slate-500"></i> Create Student SIS Record
                         </button>
                     </div>
                 </div>
 
-                <!-- Middle Column: QR Scanner Simulator -->
-                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <span class="bg-red-50 text-evsu-maroon p-2 rounded-lg text-sm font-bold"><i class="fa-solid fa-qrcode"></i></span>
-                            <h3 class="font-extrabold text-slate-900 text-base">Contactless QR Scanner</h3>
+                <!-- Column 2: Contactless QR Scanner Terminal Simulator -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-red-50 text-evsu-maroon p-2 rounded-lg text-sm font-bold"><i class="fa-solid fa-qrcode"></i></span>
+                                <h3 class="font-extrabold text-slate-900 text-base">Contactless Scanner</h3>
+                            </div>
+                            <span class="text-[10px] bg-red-100 text-evsu-maroon font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                <span class="h-1.5 w-1.5 rounded-full bg-evsu-maroon animate-ping"></span> QR Terminal Live
+                            </span>
                         </div>
-                        <span class="text-[10px] bg-red-100 text-evsu-maroon font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <span class="h-1.5 w-1.5 rounded-full bg-evsu-maroon animate-ping"></span> Live Scanning
-                        </span>
+
+                        <!-- Virtual Scanner Viewport -->
+                        <div class="relative bg-slate-950 rounded-2xl overflow-hidden aspect-video border-4 border-slate-900 flex flex-col items-center justify-center text-center p-4 shadow-inner">
+                            <!-- Scanning Laser Animation -->
+                            <div class="absolute inset-x-0 h-0.5 bg-red-500 shadow-[0_0_12px_rgba(239,68,68,1)] scanner-line z-10"></div>
+                            
+                            <!-- Scanner Scope Framing Corners -->
+                            <div class="absolute top-4 left-4 w-6 h-6 border-t-4 border-l-4 border-yellow-400"></div>
+                            <div class="absolute top-4 right-4 w-6 h-6 border-t-4 border-r-4 border-yellow-400"></div>
+                            <div class="absolute bottom-4 left-4 w-6 h-6 border-b-4 border-l-4 border-yellow-400"></div>
+                            <div class="absolute bottom-4 right-4 w-6 h-6 border-b-4 border-r-4 border-yellow-400"></div>
+
+                            <!-- Screen Views -->
+                            <div id="scanner-view-idle" class="space-y-3 z-20">
+                                <div class="w-14 h-14 rounded-full bg-slate-900/80 flex items-center justify-center text-slate-400 mx-auto border border-slate-700">
+                                    <i class="fa-solid fa-camera text-xl animate-pulse"></i>
+                                </div>
+                                <p class="text-xs text-slate-300 font-medium">Position student QR code pass inside scanner frame</p>
+                                <span class="inline-block text-[10px] text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">API trigger maps scannable data instantly</span>
+                            </div>
+
+                            <div id="scanner-view-success" class="hidden absolute inset-0 bg-green-950/95 flex flex-col items-center justify-center text-center p-4 z-30 transition-all duration-200">
+                                <div class="w-16 h-16 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center text-2xl mx-auto border border-green-500/50 mb-3 animate-bounce">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </div>
+                                <h4 id="scan-success-title" class="text-sm font-bold text-white">Scan Verified</h4>
+                                <p id="scan-success-detail" class="text-xs text-slate-300 mt-1 max-w-xs">Connecting with SIS records API...</p>
+                            </div>
+
+                            <!-- Flash Layer on Capture -->
+                            <div id="scan-flash" class="hidden absolute inset-0 bg-white z-40 transition-opacity duration-150 opacity-0"></div>
+                        </div>
                     </div>
 
-                    <!-- Virtual QR Camera Viewport -->
-                    <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-video border-4 border-slate-950 flex flex-col items-center justify-center text-center p-4">
-                        
-                        <!-- Pulse Scanning Line Overlay -->
-                        <div class="absolute inset-x-0 h-0.5 bg-red-500 shadow-[0_0_10px_#ef4444] scanner-line z-10"></div>
-                        
-                        <!-- Scanning corners framing -->
-                        <div class="absolute top-4 left-4 w-6 h-6 border-t-4 border-l-4 border-yellow-400"></div>
-                        <div class="absolute top-4 right-4 w-6 h-6 border-t-4 border-r-4 border-yellow-400"></div>
-                        <div class="absolute bottom-4 left-4 w-6 h-6 border-b-4 border-l-4 border-yellow-400"></div>
-                        <div class="absolute bottom-4 right-4 w-6 h-6 border-b-4 border-r-4 border-yellow-400"></div>
-
-                        <!-- Interactive view states -->
-                        <div id="scanner-view-idle" class="space-y-3 z-20">
-                            <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 mx-auto border border-slate-700">
-                                <i class="fa-solid fa-camera text-2xl animate-pulse"></i>
-                            </div>
-                            <p class="text-xs text-slate-300 font-medium">Position your generated student QR Code inside the frame</p>
-                            <span class="inline-block text-[10px] text-slate-500">Camera permission is simulated in sandbox</span>
-                        </div>
-
-                        <!-- Scan success visual effect -->
-                        <div id="scanner-view-success" class="hidden absolute inset-0 bg-green-950/90 flex flex-col items-center justify-center text-center p-4 z-30 transition-all duration-200">
-                            <div class="w-16 h-16 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center text-2xl mx-auto border border-green-500/50 mb-3 animate-bounce">
-                                <i class="fa-solid fa-circle-check"></i>
-                            </div>
-                            <h4 id="scan-success-title" class="text-sm font-bold text-white">Scan Verified</h4>
-                            <p id="scan-success-detail" class="text-xs text-slate-300 mt-1 max-w-xs">Fetching records from student system database...</p>
-                        </div>
-
-                        <!-- Scan Flash Effect -->
-                        <div id="scan-flash" class="hidden absolute inset-0 bg-white z-40 transition-opacity duration-200 opacity-0"></div>
-                    </div>
-
-                    <!-- Interactive QR Badges for Quick Scanning Demo -->
-                    <div class="mt-4 flex-grow flex flex-col justify-end">
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Simulate scanning of generated badges:</label>
+                    <!-- Scannable sandbox shortcuts -->
+                    <div class="mt-4">
+                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">Simulate scanning of saved profiles:</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="scan-btn-1" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl text-left transition-all">
+                            <button id="scan-btn-1" class="px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition-all shadow-sm">
                                 <div class="text-[10px] font-bold text-slate-800">2024-30474</div>
                                 <div class="text-[9px] text-slate-500 truncate">Mark Anthony Labastida</div>
                             </button>
-                            <button id="scan-btn-2" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl text-left transition-all">
+                            <button id="scan-btn-2" class="px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition-all shadow-sm">
                                 <div class="text-[10px] font-bold text-slate-800">2025-20394</div>
                                 <div class="text-[9px] text-slate-500 truncate">Sophia Marie Perez</div>
                             </button>
@@ -265,61 +241,35 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Personal QR Code Generator Badge -->
+                <!-- Column 3: Personal Student Digital QR Pass Generator -->
                 <div class="lg:col-span-3 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-2 mb-3">
                             <span class="bg-red-50 text-evsu-maroon p-2 rounded-lg text-sm font-bold"><i class="fa-solid fa-address-card"></i></span>
-                            <h3 class="font-extrabold text-slate-900 text-base">Personal QR Code</h3>
+                            <h3 class="font-extrabold text-slate-900 text-base">QR Pass Builder</h3>
                         </div>
-                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">Enter your Student ID to generate a printable QR pass for contactless login.</p>
+                        <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">Simulates the QR credentials API. Provide an ID to build a real scannable barcode.</p>
 
-                        <!-- QR Generator Form Input -->
                         <div class="space-y-3">
-                            <input type="text" id="generator-id-input" placeholder="Enter ID e.g., 2024-30474"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-800">
+                            <input type="text" id="generator-id-input" placeholder="Enter ID e.g., 2024-30474" value="2024-30474"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-800">
                             
-                            <!-- Generated QR Canvas Container -->
+                            <!-- Real Dynamically Generated QR Code -->
                             <div class="bg-slate-50 rounded-xl p-4 border border-dashed border-slate-300 flex flex-col items-center justify-center gap-2">
-                                <div id="qr-code-holder" class="bg-white p-2 rounded-lg shadow-sm">
-                                    <!-- Embedded dynamic SVG QR Code mock that adapts dynamically to characters of typed text -->
-                                    <svg id="qr-svg" class="w-28 h-28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <!-- Corners -->
-                                        <rect x="5" y="5" width="25" height="25" fill="#1e293b"/>
-                                        <rect x="9" y="9" width="17" height="17" fill="#ffffff"/>
-                                        <rect x="13" y="13" width="9" height="9" fill="#1e293b"/>
-
-                                        <rect x="70" y="5" width="25" height="25" fill="#1e293b"/>
-                                        <rect x="74" y="9" width="17" height="17" fill="#ffffff"/>
-                                        <rect x="78" y="13" width="9" height="9" fill="#1e293b"/>
-
-                                        <rect x="5" y="70" width="25" height="25" fill="#1e293b"/>
-                                        <rect x="9" y="74" width="17" height="17" fill="#ffffff"/>
-                                        <rect x="13" y="78" width="9" height="9" fill="#1e293b"/>
-
-                                        <!-- Random QR pixels that shift based on user-entered characters -->
-                                        <rect x="40" y="5" width="10" height="10" fill="#1e293b"/>
-                                        <rect x="45" y="20" width="5" height="10" fill="#1e293b"/>
-                                        <rect x="55" y="10" width="10" height="5" fill="#1e293b"/>
-                                        <rect x="40" y="40" width="15" height="15" fill="#1e293b"/>
-                                        <rect id="qr-pixel-1" x="5" y="45" width="10" height="5" fill="#1e293b"/>
-                                        <rect id="qr-pixel-2" x="20" y="40" width="5" height="10" fill="#1e293b"/>
-                                        <rect id="qr-pixel-3" x="70" y="45" width="15" height="10" fill="#1e293b"/>
-                                        <rect id="qr-pixel-4" x="45" y="70" width="10" height="15" fill="#1e293b"/>
-                                        <rect id="qr-pixel-5" x="75" y="75" width="15" height="15" fill="#1e293b"/>
-                                    </svg>
+                                <div id="qr-code-holder" class="bg-white p-2.5 rounded-lg shadow-sm border border-slate-200">
+                                    <!-- Dynamic QR loaded using global server generator API with solid backup -->
+                                    <img id="qr-img" class="w-24 h-24" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=2024-30474" alt="Scannable Student QR Pass" onerror="this.src='https://placehold.co/100x100/eeeeee/333333?text=QR+Error'">
                                 </div>
-                                <span id="generated-badge-tag" class="text-[10px] font-mono font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded">ID: 2024-30474</span>
+                                <span id="generated-badge-tag" class="text-[9px] font-mono font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded">ID: 2024-30474</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Print and scan actions -->
                     <div class="mt-4 grid grid-cols-2 gap-2">
-                        <button id="btn-print-qr" class="py-2 px-2.5 bg-slate-900 hover:bg-black text-white text-[11px] font-bold rounded-xl flex items-center justify-center gap-1">
+                        <button id="btn-print-qr" class="py-2 px-2 bg-slate-900 hover:bg-black text-white text-[10px] font-bold rounded-lg flex items-center justify-center gap-1">
                             <i class="fa-solid fa-print"></i> Get QR Pass
                         </button>
-                        <button id="btn-scan-qr" class="py-2 px-2.5 bg-yellow-500 hover:bg-yellow-600 text-slate-900 text-[11px] font-extrabold rounded-xl flex items-center justify-center gap-1">
+                        <button id="btn-scan-qr" class="py-2 px-2 bg-yellow-500 hover:bg-yellow-600 text-slate-900 text-[10px] font-extrabold rounded-lg flex items-center justify-center gap-1">
                             <i class="fa-solid fa-camera-rotate"></i> Scan Now
                         </button>
                     </div>
@@ -327,31 +277,30 @@
 
             </div>
 
-            <!-- Recent Logs Feed for Student View -->
+            <!-- Today's Attendance Realtime feed table -->
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                     <div class="flex items-center gap-2">
                         <span class="bg-red-50 text-evsu-maroon p-2 rounded-lg text-sm font-bold"><i class="fa-solid fa-timeline"></i></span>
                         <div>
-                            <h3 class="font-extrabold text-slate-900 text-base">Today's Attendance Stream</h3>
-                            <p class="text-xs text-slate-500">Live feed of the latest library logs and active users (Syncing in real-time).</p>
+                            <h3 class="font-extrabold text-slate-900 text-base">Real-time Attendance Stream</h3>
+                            <p class="text-xs text-slate-500">Active logbook records updating in real-time from our Cloud Database.</p>
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                        <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
                             <i class="fa-solid fa-user-check text-green-500"></i> <span id="log-count-active">0</span> Active
                         </span>
-                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                        <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
                             <i class="fa-solid fa-clipboard-list text-blue-500"></i> <span id="log-count-total">0</span> Total Logged
                         </span>
                     </div>
                 </div>
 
-                <!-- Table View -->
-                <div class="overflow-x-auto rounded-xl border border-slate-100">
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-100">
+                            <tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
                                 <th class="p-4">Student ID</th>
                                 <th class="p-4">Full Name</th>
                                 <th class="p-4">Department / College</th>
@@ -362,9 +311,8 @@
                             </tr>
                         </thead>
                         <tbody id="student-live-logs-body" class="divide-y divide-slate-100 text-xs text-slate-700">
-                            <!-- Injected by JavaScript -->
                             <tr>
-                                <td colspan="7" class="p-6 text-center text-slate-400 font-medium">Connecting and fetching cloud database stream...</td>
+                                <td colspan="7" class="p-6 text-center text-slate-400 font-medium">Connecting to cloud databases...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -373,105 +321,100 @@
 
         </section>
 
-        <!-- SECTION 2: LIBRARIAN ADMIN DASHBOARD -->
+        <!-- SECTION 2: LIBRARIAN ADMIN COMMAND CENTER -->
         <section id="admin-view-container" class="hidden space-y-6">
             
-            <!-- Real-Time Metrics Row -->
+            <!-- Statistical Key Performance Indicators -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 
-                <!-- Stat Card 1 -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide block">Current Occupants</span>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Current Occupants</span>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-active" class="text-3xl font-black text-slate-900">0</span>
                             <span class="text-xs text-green-600 font-semibold"><i class="fa-solid fa-arrow-trend-up"></i> Live</span>
                         </div>
-                        <span class="text-[10px] text-slate-400 block mt-1">Current capacity threshold: 80</span>
+                        <span class="text-[9px] text-slate-400 block mt-1">Simulated Threshold Limit: 85</span>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-red-50 text-evsu-maroon flex items-center justify-center text-xl shadow-2xs">
+                    <div class="w-12 h-12 rounded-xl bg-red-50 text-evsu-maroon flex items-center justify-center text-xl shadow-sm">
                         <i class="fa-solid fa-users"></i>
                     </div>
                 </div>
 
-                <!-- Stat Card 2 -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide block">Total Daily Visits</span>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Total Visits Today</span>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-total" class="text-3xl font-black text-slate-900">0</span>
-                            <span class="text-xs text-blue-600 font-semibold">+12% vs Yesterday</span>
+                            <span class="text-xs text-blue-600 font-semibold">+14% vs yesterday</span>
                         </div>
-                        <span class="text-[10px] text-slate-400 block mt-1">Registered manually & QR</span>
+                        <span class="text-[9px] text-slate-400 block mt-1">Combined manual and QR inputs</span>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-2xs">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-sm">
                         <i class="fa-solid fa-calendar-check"></i>
                     </div>
                 </div>
 
-                <!-- Stat Card 3 -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide block">Peak Hours Traffic</span>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Peak Traffic Hours</span>
                         <div class="flex items-baseline gap-2 mt-1">
-                            <span class="text-lg font-extrabold text-slate-900">10 AM - 2 PM</span>
+                            <span class="text-lg font-black text-slate-900">10:00 AM - 1:30 PM</span>
                         </div>
-                        <span class="text-[10px] text-slate-400 block mt-1">Calculated real-time peak</span>
+                        <span class="text-[9px] text-slate-400 block mt-1">Analyzed by EVSU Cloud API</span>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-2xs">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-sm">
                         <i class="fa-solid fa-clock-rotate-left"></i>
                     </div>
                 </div>
 
-                <!-- Stat Card 4 -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide block">Avg. Session Time</span>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Avg. Visit Session</span>
                         <div class="flex items-baseline gap-2 mt-1">
-                            <span class="text-3xl font-black text-slate-900">45<span class="text-sm font-semibold"> mins</span></span>
+                            <span class="text-3xl font-black text-slate-900">42<span class="text-sm font-semibold"> mins</span></span>
                         </div>
-                        <span class="text-[10px] text-slate-400 block mt-1">Duration of active visits</span>
+                        <span class="text-[9px] text-slate-400 block mt-1">Logged from TimeIn/TimeOut events</span>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-2xs">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-sm">
                         <i class="fa-solid fa-hourglass-half"></i>
                     </div>
                 </div>
                 
             </div>
 
-            <!-- Analytics & Charts Grid -->
+            <!-- Admin Action Logs & Charts Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
-                <!-- Main Core Logs Table Control -->
+                <!-- Log Management Column -->
                 <div class="lg:col-span-8 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                         <div>
-                            <h3 class="font-extrabold text-slate-900 text-lg">Comprehensive Database Logs</h3>
-                            <p class="text-xs text-slate-500">Perform searches, apply filters, and manage records.</p>
+                            <h3 class="font-extrabold text-slate-900 text-lg">Integrated Database Logs</h3>
+                            <p class="text-xs text-slate-500 font-medium">Verify system registrations, perform administrative overrides and sync operations.</p>
                         </div>
-                        <!-- Action Control Buttons -->
                         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                            <button id="btn-sync-alerts" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg flex items-center gap-1 shadow-2xs">
-                                <i class="fa-solid fa-bell text-yellow-500"></i> Sync Alerts
+                            <button id="btn-sync-alerts" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-bell text-yellow-500"></i> Sync Notifications
                             </button>
                             <button id="btn-open-export" class="px-3.5 py-1.5 text-xs font-bold bg-evsu-maroon hover:bg-red-950 text-white rounded-lg flex items-center gap-1.5 shadow-sm">
-                                <i class="fa-solid fa-file-export"></i> Generate Reports
+                                <i class="fa-solid fa-file-export"></i> Print Report Sheet
                             </button>
                         </div>
                     </div>
 
-                    <!-- Search and Filters bar -->
+                    <!-- Filter Configurations -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
                             </span>
-                            <input type="text" id="admin-search-input" placeholder="Search ID or Name..."
-                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white">
+                            <input type="text" id="admin-search-input" placeholder="Find ID or Name..."
+                                class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white">
                         </div>
                         <div>
                             <select id="admin-filter-dept"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white">
+                                class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white">
                                 <option value="all">All Departments</option>
                                 <option value="College of Technology">College of Technology</option>
                                 <option value="College of Engineering">College of Engineering</option>
@@ -481,7 +424,7 @@
                         </div>
                         <div>
                             <select id="admin-filter-status"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white">
+                                class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white">
                                 <option value="all">All Statuses</option>
                                 <option value="Inside">Inside</option>
                                 <option value="Timed Out">Timed Out</option>
@@ -489,126 +432,307 @@
                         </div>
                     </div>
 
-                    <!-- Database Table representation -->
-                    <div class="overflow-x-auto rounded-xl border border-slate-100">
+                    <!-- Master Admin Log Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-[10px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-100">
-                                    <th class="p-4">Student Info</th>
+                                <tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                                    <th class="p-4">Student Identity</th>
                                     <th class="p-4">Department / College</th>
                                     <th class="p-4">Purpose</th>
                                     <th class="p-4">Time In</th>
                                     <th class="p-4">Time Out</th>
-                                    <th class="p-4">Actions</th>
+                                    <th class="p-4">Operations</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-logs-body" class="divide-y divide-slate-100 text-xs text-slate-700">
-                                <!-- Populated dynamically -->
                                 <tr>
-                                    <td colspan="6" class="p-6 text-center text-slate-400">Loading comprehensive database logs...</td>
+                                    <td colspan="6" class="p-6 text-center text-slate-400">Fetching cloud database entries...</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Integration Controls and Visual Graph Column -->
+                <!-- Column 2: Graph Analysis and System Integrations Event Stream -->
                 <div class="lg:col-span-4 space-y-6">
                     
-                    <!-- Peak Traffic Chart View (Dynamic SVG representation) -->
+                    <!-- Hourly statistics visualizer (SVG Graphics) -->
                     <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
                         <div class="flex items-center justify-between mb-4">
-                            <h4 class="font-extrabold text-slate-900 text-sm">Hourly Peak Attendance</h4>
-                            <span class="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full">SVG Visual</span>
+                            <h4 class="font-extrabold text-slate-900 text-sm">Hourly Peak Load Analysis</h4>
+                            <span class="text-[9px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full">Aliblog API Visual</span>
                         </div>
                         
-                        <!-- Simple Beautiful SVG Bar Chart representing hourly load -->
                         <div class="space-y-4">
                             <svg class="w-full h-32" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- Background grid -->
                                 <line x1="20" y1="10" x2="280" y2="10" stroke="#f1f5f9" stroke-width="1"/>
                                 <line x1="20" y1="50" x2="280" y2="50" stroke="#f1f5f9" stroke-width="1"/>
                                 <line x1="20" y1="90" x2="280" y2="90" stroke="#f1f5f9" stroke-width="1"/>
                                 
-                                <!-- Bar 1 - 8AM -->
-                                <rect x="35" y="70" width="18" height="30" rx="4" fill="#cbd5e1"/>
+                                <!-- Bar charts mapping the analytics timeline -->
+                                <rect x="35" y="70" width="18" height="30" rx="3" fill="#cbd5e1"/>
                                 <text x="44" y="112" font-size="8" fill="#64748b" text-anchor="middle">8AM</text>
                                 
-                                <!-- Bar 2 - 10AM -->
-                                <rect x="85" y="20" width="18" height="80" rx="4" fill="#800000"/>
+                                <rect x="85" y="20" width="18" height="80" rx="3" fill="#800000"/>
                                 <text x="94" y="112" font-size="8" fill="#64748b" text-anchor="middle">10AM</text>
                                 
-                                <!-- Bar 3 - 12PM -->
-                                <rect x="135" y="40" width="18" height="60" rx="4" fill="#eab308"/>
+                                <rect x="135" y="40" width="18" height="60" rx="3" fill="#eab308"/>
                                 <text x="144" y="112" font-size="8" fill="#64748b" text-anchor="middle">12PM</text>
                                 
-                                <!-- Bar 4 - 2PM -->
-                                <rect x="185" y="10" width="18" height="90" rx="4" fill="#800000"/>
+                                <rect x="185" y="10" width="18" height="90" rx="3" fill="#800000"/>
                                 <text x="194" y="112" font-size="8" fill="#64748b" text-anchor="middle">2PM</text>
                                 
-                                <!-- Bar 5 - 4PM -->
-                                <rect x="235" y="60" width="18" height="40" rx="4" fill="#94a3b8"/>
+                                <rect x="235" y="60" width="18" height="40" rx="3" fill="#94a3b8"/>
                                 <text x="244" y="112" font-size="8" fill="#64748b" text-anchor="middle">4PM</text>
                             </svg>
 
-                            <div class="flex items-center justify-between text-xs text-slate-500">
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-100 pt-3">
                                 <div class="flex items-center gap-1">
-                                    <span class="w-2.5 h-2.5 bg-evsu-maroon rounded-xs"></span> Peak Heavy
+                                    <span class="w-2 h-2 bg-evsu-maroon rounded-xs"></span> Peak Heavy
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <span class="w-2.5 h-2.5 bg-evsu-gold rounded-xs"></span> Lunch Hour
+                                    <span class="w-2 h-2 bg-evsu-gold rounded-xs"></span> Lunch Peak
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <span class="w-2.5 h-2.5 bg-slate-300 rounded-xs"></span> Normal
+                                    <span class="w-2 h-2 bg-slate-300 rounded-xs"></span> Regular
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- System API Integration Console -->
-                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800">
+                    <!-- Live integration transaction logger (Firebase & SMS APIs) -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-xl border border-slate-800">
                         <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
                             <div>
-                                <h4 class="font-extrabold text-sm">System Integrations Control</h4>
-                                <p class="text-[10px] text-slate-400">Verifications and API Triggers</p>
+                                <h4 class="font-bold text-xs">Internal Integration Feed</h4>
+                                <p class="text-[9px] text-slate-400">Live API Transactions & System Webhooks</p>
                             </div>
-                            <span class="px-2 py-0.5 text-[9px] bg-slate-800 border border-slate-700 rounded text-slate-300 uppercase font-mono">Live Logs</span>
+                            <span class="px-2 py-0.5 text-[8px] bg-slate-800 border border-slate-700 rounded text-amber-400 font-mono">Real-time</span>
                         </div>
 
-                        <!-- Integration List -->
                         <div class="space-y-4 text-xs">
                             <div class="flex items-start justify-between">
                                 <div class="space-y-0.5">
-                                    <span class="block font-bold">Student SIS API Verification</span>
-                                    <span class="text-[10px] text-slate-400 block leading-relaxed">Cross-checks identities dynamically during log entries.</span>
+                                    <span class="block font-bold">Cloud SIS Database Check</span>
+                                    <span class="text-[9px] text-slate-400 block">Autoverifies records on time events.</span>
                                 </div>
-                                <span class="px-2 py-0.5 rounded text-[10px] bg-green-500/15 text-green-400 font-bold border border-green-500/20">CONNECTED</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] bg-green-500/15 text-green-400 font-bold border border-green-500/20 uppercase">CONNECTED</span>
                             </div>
                             
                             <div class="flex items-start justify-between">
                                 <div class="space-y-0.5">
-                                    <span class="block font-bold">Campus Security Gates Sync</span>
-                                    <span class="text-[10px] text-slate-400 block leading-relaxed">Validates library state & time status at terminal.</span>
+                                    <span class="block font-bold">Campus Security Gate Sync</span>
+                                    <span class="text-[9px] text-slate-400 block">Releases terminal latch upon verification.</span>
                                 </div>
-                                <button id="btn-trigger-alarm" class="px-2.5 py-1 text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded transition-all">
-                                    TRIGGER ALARM
+                                <button id="btn-trigger-alarm" class="px-2 py-0.5 text-[9px] font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded transition-all">
+                                    TEST GATES
                                 </button>
                             </div>
 
                             <div class="flex items-start justify-between">
                                 <div class="space-y-0.5">
-                                    <span class="block font-bold">Librarian SMS & Notification Service</span>
-                                    <span class="text-[10px] text-slate-400 block leading-relaxed">Fires notifications upon peak occupancy or override actions.</span>
+                                    <span class="block font-bold">Librarian SMS API Dispatcher</span>
+                                    <span class="text-[9px] text-slate-400 block">Sends SMS updates on entry anomalies.</span>
                                 </div>
-                                <span class="px-2 py-0.5 rounded text-[10px] bg-green-500/15 text-green-400 font-bold border border-green-500/20">SMS READY</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] bg-green-500/15 text-green-400 font-bold border border-green-500/20 uppercase">ACTIVE</span>
                             </div>
 
-                            <!-- Integrated Activity Feed Monitor -->
-                            <div class="bg-slate-950 rounded-xl p-3 font-mono text-[9px] text-slate-400 space-y-1 max-h-24 overflow-y-auto">
-                                <div class="text-slate-500">// Real-time Cloud Firestore Actions</div>
-                                <div id="integration-log-list">
-                                    <div>[System] Ready to log Firebase transactions...</div>
+                            <!-- Live terminal box print logs -->
+                            <div class="bg-slate-950 rounded-xl p-3 font-mono text-[9px] text-slate-300 space-y-1 max-h-24 overflow-y-auto custom-scrollbar border border-slate-800">
+                                <div class="text-slate-500">// Real-time transactions log</div>
+                                <div id="integration-log-list" class="space-y-1">
+                                    <div>[System] System listening to cloud Firestore pipe...</div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SECTION 3: API DEVELOPER & INTEGRATIONS EXPLORER -->
+        <section id="api-view-container" class="hidden space-y-6">
+            
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md border border-slate-700 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-widest block"><i class="fa-solid fa-code"></i> Student Developer Hub</span>
+                    <h2 class="text-xl font-black text-white">EVSU Ormoc Campus - Aliblog Integration Specifications</h2>
+                    <p class="text-xs text-slate-300 max-w-3xl leading-relaxed">This sandbox allows you to test the physical and logical REST API endpoints for Student Identity Verification, Gate Hardware Release Syncing, and SMS Telephony Services.</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <span class="bg-slate-800 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-mono border border-slate-700 block">BASE URL: <span class="text-yellow-400">https://evsu-oc.edu/api/v1</span></span>
+                </div>
+            </div>
+
+            <!-- Developer Tools Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Hand API Endpoint Tester Configuration Form -->
+                <div class="lg:col-span-8 space-y-6">
+                    
+                    <!-- Endpoint 1: Student Information System (SIS) verification endpoint -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-md text-[10px] font-black font-mono">GET</span>
+                                <h3 class="font-extrabold text-sm text-slate-900 font-mono">/sis/student/{id}</h3>
+                            </div>
+                            <span class="text-xs text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-database"></i> SIS Verification Service</span>
+                        </div>
+                        
+                        <p class="text-xs text-slate-600 leading-relaxed">Checks whether the input student badge or QR data exists inside the master university database. Used to authorize entrance instantly.</p>
+                        
+                        <!-- Interactive Form to query API directly -->
+                        <div class="flex flex-col sm:flex-row gap-2 items-end">
+                            <div class="flex-grow space-y-1">
+                                <label class="block text-[9px] font-bold text-slate-500 uppercase">Input Student ID to Verify</label>
+                                <input type="text" id="api-verify-id" value="2024-30474" placeholder="e.g. 2024-30474"
+                                    class="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-red-800 focus:bg-white transition-all">
+                            </div>
+                            <button id="btn-run-sis-api" class="px-4 py-2 bg-slate-900 hover:bg-black text-white font-bold text-xs rounded-lg flex items-center gap-1.5 shadow-sm whitespace-nowrap h-[34px]">
+                                <i class="fa-solid fa-play text-[10px]"></i> Send Simulated Request
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Endpoint 2: Security Gate hardware sync -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-md text-[10px] font-black font-mono">POST</span>
+                                <h3 class="font-extrabold text-sm text-slate-900 font-mono">/security/gate-release</h3>
+                            </div>
+                            <span class="text-xs text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-turnstile"></i> Security Access Latch Controller</span>
+                        </div>
+                        
+                        <p class="text-xs text-slate-600 leading-relaxed">Sends a payload containing state metrics to release lock cylinders on entry gates. Triggers sound signals or logs authorization.</p>
+
+                        <!-- Interactive Form to dispatch latch -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Gate Latch State</label>
+                                <select id="api-gate-state" class="w-full text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
+                                    <option value="RELEASE">RELEASE (Authorize Entrance & Unlock Turnstile)</option>
+                                    <option value="LOCK">LOCK (Keep Lock Engaged)</option>
+                                    <option value="FORCE_ALERT">ALARM (Deny Entry & Signal Buzzer)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button id="btn-run-gate-api" class="w-full px-4 py-2 bg-slate-900 hover:bg-black text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-sm h-[34px]">
+                                    <i class="fa-solid fa-key text-[10px]"></i> Send Gate Commands API
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Endpoint 3: Telephony Notifications API -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-md text-[10px] font-black font-mono">POST</span>
+                                <h3 class="font-extrabold text-sm text-slate-900 font-mono">/notifications/sms</h3>
+                            </div>
+                            <span class="text-xs text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-message"></i> SMS Carrier Dispatcher</span>
+                        </div>
+                        
+                        <p class="text-xs text-slate-600 leading-relaxed">Simulates the external SMS notification endpoint. Dispatches instantaneous confirmation texts to guardians, administrators, or user files.</p>
+
+                        <div class="space-y-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-500 uppercase">Target Phone Number</label>
+                                    <input type="text" id="api-sms-phone" value="+63 917 123 4567" class="w-full text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-500 uppercase">Student Name Reference</label>
+                                    <input type="text" id="api-sms-student" value="Mark Anthony Labastida" class="w-full text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
+                                </div>
+                            </div>
+                            <div class="flex items-end gap-2">
+                                <div class="flex-grow">
+                                    <label class="block text-[9px] font-bold text-slate-500 uppercase">Message Template Payload</label>
+                                    <input type="text" id="api-sms-message" value="EVSU-OC ALIBLOG: Mark Anthony has successfully Time-In inside the EVSU library." class="w-full text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
+                                </div>
+                                <button id="btn-run-sms-api" class="px-4 py-2 bg-slate-900 hover:bg-black text-white font-bold text-xs rounded-lg flex items-center gap-1.5 shadow-sm whitespace-nowrap h-[32px]">
+                                    <i class="fa-solid fa-paper-plane text-[10px]"></i> Dispatch SMS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Hand REST Response Inspect Terminal -->
+                <div class="lg:col-span-4 space-y-6">
+                    
+                    <!-- Sandbox Real-time API Client Output terminal -->
+                    <div id="api-response-terminal" class="bg-slate-950 rounded-2xl border border-slate-800 shadow-xl overflow-hidden transition-all duration-200">
+                        <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+                            <span class="text-xs text-slate-300 font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-bug text-red-400"></i> Sandbox API Response Terminal</span>
+                            <span id="api-response-status" class="px-2 py-0.5 text-[9px] font-bold font-mono bg-green-500/20 text-green-400 border border-green-500/30 rounded">STATUS: 200 OK</span>
+                        </div>
+                        
+                        <div class="p-4 space-y-3">
+                            <div>
+                                <span class="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">Sent Request Payload Details</span>
+                                <div id="api-request-details" class="font-mono text-[10px] text-yellow-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 mt-1 max-h-24 overflow-y-auto custom-scrollbar">
+                                    GET /sis/student/2024-30474 HTTP/1.1
+                                    Host: evsu-oc.edu
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">JSON Response Body</span>
+                                <pre id="api-response-json" class="font-mono text-[10px] text-emerald-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 mt-1 max-h-48 overflow-y-auto custom-scrollbar leading-relaxed">
+{
+  "status": 200,
+  "message": "Student Verified in EVSU SIS Database",
+  "data": {
+    "studentId": "2024-30474",
+    "name": "Mark Anthony Labastida",
+    "department": "College of Technology",
+    "status": "Registered"
+  }
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Virtual Smartphone Mockup to display simulated incoming carrier notifications -->
+                    <div class="bg-slate-900 rounded-[35px] border-4 border-slate-800 p-4 shadow-2xl relative max-w-xs mx-auto">
+                        <!-- Top Notch of phone -->
+                        <div class="absolute top-1 left-1/2 transform -translate-x-1/2 bg-slate-800 h-3.5 w-24 rounded-full z-20"></div>
+                        
+                        <!-- Screen -->
+                        <div class="bg-slate-950 rounded-[28px] overflow-hidden border border-slate-800 p-4 pt-6 space-y-4 text-white min-h-[300px] flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center text-[9px] text-slate-500 font-bold font-mono">
+                                    <span>Globe LTE</span>
+                                    <span>10:14 PM</span>
+                                </div>
+                                
+                                <div class="border-b border-slate-800 pb-2 flex items-center gap-1.5">
+                                    <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs"><i class="fa-solid fa-message text-[10px] text-yellow-400"></i></div>
+                                    <div>
+                                        <span class="block text-[10px] font-bold text-slate-300">EVSU-OC ALIBLOG SMS API</span>
+                                        <span class="block text-[8px] text-slate-500">Carrier ID: #21047-SYS</span>
+                                    </div>
+                                </div>
+
+                                <!-- Virtual Message Bubble -->
+                                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2 relative">
+                                    <div class="text-[9px] text-slate-300 leading-relaxed font-mono whitespace-pre-line" id="virtual-phone-bubble">
+                                        EVSU-OC ALIBLOG: Student Mark Anthony Labastida timed in successfully today. Purpose: Self-Study.
+                                    </div>
+                                    <span class="block text-[8px] text-right text-slate-500">Just now</span>
+                                </div>
+                            </div>
+
+                            <div class="text-[9px] text-slate-500 font-medium text-center bg-slate-900/40 p-1.5 rounded-xl border border-slate-800/50 leading-relaxed font-mono">
+                                Virtual Carrier Simulation Box. Incoming notification triggers map here.
                             </div>
                         </div>
                     </div>
@@ -621,29 +745,29 @@
 
     </main>
 
-    <!-- MODAL 1: REGISTRATION MODAL FOR SIMULATOR -->
-    <div id="register-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+    <!-- MODAL 1: SIS DATABASE REGISTER FORM (STUDENT CREATION DIALOGUE) -->
+    <div id="register-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
             <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                <h3 class="font-extrabold text-slate-900 text-base">Register Student in Cloud SIS Database</h3>
+                <h3 class="font-extrabold text-slate-900 text-base">Create Student SIS Record</h3>
                 <button id="btn-close-register" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             
-            <form id="register-form" class="space-y-4 mt-4 text-xs">
+            <form id="register-form" class="space-y-4 mt-4 text-xs text-left">
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wide mb-1">Custom Student ID</label>
+                    <label class="block font-bold text-slate-700 uppercase tracking-wide mb-1">EVSU ID Number</label>
                     <input type="text" id="reg-id" required placeholder="e.g. 2024-30474"
                         class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-red-800">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wide mb-1">Full Name</label>
+                    <label class="block font-bold text-slate-700 uppercase tracking-wide mb-1">Full Student Name</label>
                     <input type="text" id="reg-name" required placeholder="Firstname Lastname"
                         class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-red-800">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wide mb-1">College Department</label>
+                    <label class="block font-bold text-slate-700 uppercase tracking-wide mb-1">Academic Department</label>
                     <select id="reg-dept" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-red-800">
                         <option value="College of Technology">College of Technology</option>
                         <option value="College of Engineering">College of Engineering</option>
@@ -653,766 +777,83 @@
                 </div>
                 
                 <button type="submit" class="w-full py-2.5 bg-evsu-maroon hover:bg-red-950 text-white font-bold rounded-xl transition-all shadow-sm">
-                    Complete Cloud SIS Registration
+                    Complete SIS Integration Registration
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- MODAL 2: REPORT GENERATOR MODAL -->
-    <div id="report-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+    <!-- MODAL 2: ANALYTICAL REPORT CONFIGURATION AND EXPORT -->
+    <div id="report-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
             <div class="flex justify-between items-center pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="bg-red-50 text-evsu-maroon p-1.5 rounded-lg"><i class="fa-solid fa-file-invoice"></i></span>
-                    <h3 class="font-extrabold text-slate-900 text-base">EVSU-OC Aliblog Analytics Report</h3>
+                    <h3 class="font-extrabold text-slate-900 text-base text-left">EVSU-OC Aliblog Report Generator</h3>
                 </div>
                 <button id="btn-close-export" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             
-            <div class="mt-4 space-y-4 text-xs text-slate-700">
+            <div class="mt-4 space-y-4 text-xs text-slate-700 text-left">
                 <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 space-y-1">
-                    <span class="block font-bold text-slate-800 uppercase text-[10px]">Active Data Span</span>
-                    <p class="text-[11px] text-slate-500">Generating analytical summaries from Firestore database for active logging period.</p>
+                    <span class="block font-bold text-slate-800 uppercase text-[9px] tracking-wider">Cloud Data Source Pipeline</span>
+                    <p class="text-[11px] text-slate-500">Pulling attendance transactions and security logs from EVSU's central servers.</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Choose Export Format</label>
+                        <label class="block font-bold text-slate-700 mb-1">Export Layout Standard</label>
                         <select id="report-format" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg">
-                            <option value="PDF">Academic PDF Report Layout</option>
-                            <option value="CSV">Data-Only Spreadsheet (CSV)</option>
+                            <option value="PDF">Academic Log Sheet (PDF)</option>
+                            <option value="CSV">Comma Separated Data (CSV)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Target Audience</label>
+                        <label class="block font-bold text-slate-700 mb-1">Recipient Node</label>
                         <select id="report-scope" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg">
-                            <option value="Head Librarian">Office of Head Librarian</option>
-                            <option value="Campus Director">Office of Campus Director</option>
+                            <option value="Office of Head Librarian">Office of Head Librarian</option>
+                            <option value="Campus Director Bureau">Campus Director Bureau</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Live Generated Preview Sandbox representation inside report -->
+                <!-- Live data compilation preview panel -->
                 <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
                     <div class="flex justify-between items-center mb-3">
-                        <span class="font-bold text-slate-900 uppercase text-[10px]">Print Layout Preview</span>
-                        <span class="text-[9px] bg-red-100 text-evsu-maroon font-bold px-2 py-0.5 rounded">EVSU-OC Template</span>
+                        <span class="font-bold text-slate-900 uppercase text-[9px] tracking-wide">Live Layout Blueprint</span>
+                        <span class="text-[9px] bg-red-100 text-evsu-maroon font-bold px-2 py-0.5 rounded">EVSU-OC Formatted</span>
                     </div>
                     <div class="space-y-2 font-mono text-[9px] text-slate-600 leading-relaxed">
-                        <div>Report: Eastern Visayas State University Library Attendance Summary</div>
-                        <div>Total Visitors Counted: <span id="report-preview-total">0</span></div>
-                        <div>Peak Occupancy Hour recorded: 10:00 AM</div>
-                        <div>Status: Consolidated and Synced to Server database</div>
+                        <div>Document: EVSU-OC Library Realtime Access Log Spreadsheet</div>
+                        <div>Total Visitors Counted: <span id="report-preview-total" class="font-bold text-slate-800">0</span></div>
+                        <div>Busiest Simulated Hour: 10:00 AM</div>
+                        <div>Integrity Code Validation: SHA-256 Validated</div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 pt-2">
                     <button id="btn-cancel-export" class="w-1/2 py-2 px-3 border border-slate-200 rounded-lg font-bold text-slate-700 hover:bg-slate-50 transition-all">
-                        Cancel
+                        Cancel Action
                     </button>
                     <button id="btn-execute-export" class="w-1/2 py-2 px-3 bg-slate-900 hover:bg-black text-white font-bold rounded-lg transition-all flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-download"></i> Generate & Download
+                        <i class="fa-solid fa-download"></i> Compile & Download
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Footer Section -->
+    <!-- Footer Area -->
     <footer class="mt-auto bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
             <p class="font-medium text-slate-300">EVSU-OC Aliblog System &copy; 2026 Eastern Visayas State University - Ormoc Campus</p>
             <p class="text-[11px] text-slate-500 leading-relaxed max-w-2xl mx-auto">
-                Digitizing and automating library logs to maximize operational efficiency, security verification, and analytical reporting. Powered by live cloud database verification APIs.
+                Designed to satisfy curriculum identity verifications, QR credentials generation, and simulated REST APIs. Connected to synchronized webhooks.
             </p>
         </div>
     </footer>
-
-    <!-- Firebase SDK Imports & Application Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, getDoc, getDocs, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Global variables injected by environment or fallbacks
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'evsu-oc-aliblog-default';
-        const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
-        
-        // Dynamic sandbox configuration backup if none provided
-        const firebaseConfig = rawFirebaseConfig ? JSON.parse(rawFirebaseConfig) : {
-            apiKey: "mock-api-key-prevent-error",
-            authDomain: "evsu-oc-aliblog.firebaseapp.com",
-            projectId: "evsu-oc-aliblog",
-            storageBucket: "evsu-oc-aliblog.appspot.com",
-            messagingSenderId: "12345678",
-            appId: "1:12345:web:12345"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        // RULE 1: STRICT PATHS COMPLIANCE
-        const logsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
-        const studentsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
-
-        let studentSisDatabase = {};
-        let attendanceLogs = [];
-        let currentLogAction = "Time-In"; // "Time-In" or "Time-Out"
-        let activeView = "student"; // "student" or "admin"
-        let currentUser = null;
-
-        // Default Student dataset loaded if database is empty initially
-        const defaultStudents = {
-            '2024-30474': { name: "Mark Anthony Labastida", dept: "College of Technology" },
-            '2025-20394': { name: "Sophia Marie Perez", dept: "College of Engineering" },
-            '2026-10842': { name: "John Lloyd Cabigon", dept: "College of Education" },
-            '2023-30112': { name: "Alyssa Jane Alvez", dept: "College of Business" }
-        };
-
-        async function initializeAuth() {
-            try {
-                // RULE 3: AUTHENTICATE FIRST BEFORE SUBMITTING ANY QUERIES
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            } catch (err) {
-                console.error("Auth initialization failed:", err);
-                document.getElementById('db-status-text').innerText = "Database offline (Demomode)";
-                document.getElementById('db-status-badge').className = "flex items-center gap-1.5 bg-red-950 px-2.5 py-1 rounded-md border border-red-800 text-[10px] text-red-400 font-bold uppercase";
-                // Populate default mockup offline values to prevent page block
-                studentSisDatabase = { ...defaultStudents };
-                syncStateNumbers();
-                renderLogs();
-            }
-        }
-
-        function startRealtimeDatabaseSync() {
-            if (!auth.currentUser) return;
-            
-            // Set indicator to Connected
-            document.getElementById('db-status-text').innerText = "Synced to Cloud DB";
-            document.getElementById('db-status-badge').className = "flex items-center gap-1.5 bg-green-950 px-2.5 py-1 rounded-md border border-green-800 text-[10px] text-green-400 font-bold uppercase";
-            logIntegrationActivity("Firebase Firestore cloud transaction pipe established.");
-
-            // 1. Sync registered students database
-            // RULE 2: No complex queries or compound orderBys. Load simply and filter locally!
-            const qStudents = query(studentsCollectionRef);
-            onSnapshot(qStudents, (snapshot) => {
-                const tempStudents = {};
-                snapshot.forEach((docSnapshot) => {
-                    const data = docSnapshot.data();
-                    tempStudents[docSnapshot.id] = {
-                        name: data.name,
-                        dept: data.dept
-                    };
-                });
-
-                // If cloud database has no student entries, let's provision initial default students
-                if (Object.keys(tempStudents).length === 0) {
-                    Object.entries(defaultStudents).forEach(async ([id, info]) => {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', id);
-                        await setDoc(docRef, info);
-                    });
-                } else {
-                    studentSisDatabase = tempStudents;
-                    logIntegrationActivity(`SIS: Loaded ${Object.keys(tempStudents).length} students from Firestore.`);
-                }
-            }, (error) => {
-                console.error("Firestore students sync error: ", error);
-            });
-
-            // 2. Sync attendance logs in real-time
-            const qLogs = query(logsCollectionRef);
-            onSnapshot(qLogs, (snapshot) => {
-                const tempLogs = [];
-                snapshot.forEach((docSnapshot) => {
-                    const data = docSnapshot.data();
-                    tempLogs.push({
-                        docId: docSnapshot.id,
-                        ...data
-                    });
-                });
-
-                // Sort logs in memory by timestamp descending to show latest updates first
-                tempLogs.sort((a, b) => {
-                    return (b.timestamp || 0) - (a.timestamp || 0);
-                });
-
-                attendanceLogs = tempLogs;
-                renderLogs();
-                syncStateNumbers();
-                logIntegrationActivity(`CloudSync: Synchronized ${attendanceLogs.length} attendance logs from Firebase.`);
-            }, (error) => {
-                console.error("Firestore logs sync error: ", error);
-            });
-        }
-
-        async function processSystemLogging(studentId, purpose, actionType) {
-            if (!auth.currentUser) {
-                showToast("System Error", "Database connection lost. Please authenticate.", "error");
-                return false;
-            }
-
-            if (!studentId) {
-                showToast("Missing ID Information", "Please enter a valid student or visitor ID number.", "error");
-                return false;
-            }
-
-            // Cross-verify with SIS records loaded from Cloud Firestore
-            const identity = studentSisDatabase[studentId];
-            if (!identity) {
-                showToast("SIS Authentication Fail", `ID: ${studentId} not recognized in SIS. Register student first.`, "error");
-                logIntegrationActivity(`SIS Error: Verification fail for ID: ${studentId}`);
-                return false;
-            }
-
-            const formattedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            if (actionType === "Time-In") {
-                // Ensure student is not already clocked "Inside" the library
-                const existingActive = attendanceLogs.find(log => log.id === studentId && log.status === "Inside");
-                if (existingActive) {
-                    showToast("Double entry block", `${identity.name} is already logged inside the library.`, "error");
-                    return false;
-                }
-
-                try {
-                    // Save to Firestore
-                    await addDoc(logsCollectionRef, {
-                        id: studentId,
-                        name: identity.name,
-                        dept: identity.dept,
-                        purpose: purpose,
-                        timeIn: formattedTime,
-                        timeOut: "-- : --",
-                        status: "Inside",
-                        timestamp: Date.now() // Used for robust sorting in JS memory (Rule 2)
-                    });
-
-                    showToast("Attendance Recorded", `Time-In recorded for ${identity.name}!`, "success");
-                    logIntegrationActivity(`Cloud Firestore: Logged Time-In for ${studentId}.`);
-                } catch (error) {
-                    console.error("Failed to save Time-In log: ", error);
-                    showToast("Database Save Fail", "Could not complete Time-In transaction.", "error");
-                }
-            } else {
-                // Find student's active logs inside library
-                const activeLog = attendanceLogs.find(log => log.id === studentId && log.status === "Inside");
-                if (!activeLog) {
-                    showToast("No active entry", `Could not find an active Time-In session for ID: ${studentId}`, "error");
-                    return false;
-                }
-
-                try {
-                    // Update current inside session in Firestore
-                    const logDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'logs', activeLog.docId);
-                    await updateDoc(logDocRef, {
-                        timeOut: formattedTime,
-                        status: "Timed Out"
-                    });
-
-                    showToast("Time-Out Recorded", `Successfully timed out ${identity.name}.`, "info");
-                    logIntegrationActivity(`Cloud Firestore: Logged Time-Out for ${studentId}.`);
-                } catch (error) {
-                    console.error("Failed to update Time-Out log: ", error);
-                    showToast("Database Update Fail", "Could not update log status.", "error");
-                }
-            }
-            return true;
-        }
-
-        async function handleNewRegistration(event) {
-            event.preventDefault();
-            if (!auth.currentUser) return;
-
-            const idVal = document.getElementById('reg-id').value.trim();
-            const nameVal = document.getElementById('reg-name').value.trim();
-            const deptVal = document.getElementById('reg-dept').value;
-
-            if (idVal && nameVal) {
-                try {
-                    const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', idVal);
-                    await setDoc(studentDocRef, {
-                        name: nameVal,
-                        dept: deptVal
-                    });
-
-                    showToast("SIS Database Updated", `Registered ${nameVal} under standard ID: ${idVal}!`, "success");
-                    logIntegrationActivity(`Cloud Firestore: Registered new student profile: ${idVal}`);
-                    closeRegistrationModal();
-                    
-                    // Prefill ID forms for quick testing
-                    document.getElementById('student-id').value = idVal;
-                    document.getElementById('generator-id-input').value = idVal;
-                    updateGeneratedQR();
-                } catch (error) {
-                    console.error("Failed to register student: ", error);
-                    showToast("Cloud Save Failed", "Could not register student profile.", "error");
-                }
-            }
-        }
-
-        async function forceAdminTimeOut(docId, studentId) {
-            if (!auth.currentUser) return;
-            const formattedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            try {
-                const logDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'logs', docId);
-                await updateDoc(logDocRef, {
-                    timeOut: formattedTime,
-                    status: "Timed Out"
-                });
-                showToast("Override Accomplished", `Librarian forced time-out for Student ID: ${studentId}`, "info");
-                logIntegrationActivity(`OVERRIDE: forced logout on docId ${docId} by Librarian.`);
-            } catch (error) {
-                console.error("Force sign-out error: ", error);
-                showToast("Override Failed", "Could not execute status override in database.", "error");
-            }
-        }
-
-        function renderLogs() {
-            const studentBody = document.getElementById('student-live-logs-body');
-            const adminBody = document.getElementById('admin-logs-body');
-
-            studentBody.innerHTML = "";
-            adminBody.innerHTML = "";
-
-            if (attendanceLogs.length === 0) {
-                const emptyRow = `<tr><td colspan="7" class="p-6 text-center text-slate-400 font-medium">No logbook entry found today.</td></tr>`;
-                studentBody.innerHTML = emptyRow;
-                adminBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 font-medium">No logbook entry found today.</td></tr>`;
-                return;
-            }
-
-            attendanceLogs.forEach((log) => {
-                // Render for Student stream
-                const statusClass = log.status === "Inside" 
-                    ? "bg-green-100 text-green-800 font-bold" 
-                    : "bg-slate-100 text-slate-600 font-medium";
-
-                const studentRow = `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="p-4 font-mono font-bold text-slate-900">${log.id}</td>
-                        <td class="p-4 font-semibold text-slate-800">${log.name}</td>
-                        <td class="p-4 text-slate-500">${log.dept}</td>
-                        <td class="p-4">
-                            <span class="bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium text-[10px]">${log.purpose}</span>
-                        </td>
-                        <td class="p-4 text-slate-600 font-medium">${log.timeIn}</td>
-                        <td class="p-4 text-slate-600 font-medium">${log.timeOut}</td>
-                        <td class="p-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] ${statusClass}">${log.status}</span>
-                        </td>
-                    </tr>
-                `;
-                studentBody.innerHTML += studentRow;
-
-                // Render for Admin Dashboard Table with operational overrides
-                const actionButton = log.status === "Inside" 
-                    ? `<button data-docid="${log.docId}" data-id="${log.id}" class="btn-force-out px-2 py-1 text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded shadow-2xs transition-all"><i class="fa-solid fa-right-from-bracket"></i> Force Out</button>`
-                    : `<span class="text-[10px] text-slate-400 italic">No action</span>`;
-
-                const adminRow = `
-                    <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
-                        <td class="p-4">
-                            <div class="font-bold text-slate-900 text-xs">${log.name}</div>
-                            <div class="text-[10px] text-slate-400 font-mono mt-0.5">${log.id}</div>
-                        </td>
-                        <td class="p-4 text-slate-500 text-xs">${log.dept}</td>
-                        <td class="p-4">
-                            <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded text-[10px] font-medium">${log.purpose}</span>
-                        </td>
-                        <td class="p-4 text-slate-600 font-mono font-medium">${log.timeIn}</td>
-                        <td class="p-4 text-slate-600 font-mono font-medium">${log.timeOut}</td>
-                        <td class="p-4">${actionButton}</td>
-                    </tr>
-                `;
-                adminBody.innerHTML += adminRow;
-            });
-
-            // Re-assign listeners for dynamically compiled force-out buttons
-            document.querySelectorAll('.btn-force-out').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const docId = btn.getAttribute('data-docid');
-                    const studentId = btn.getAttribute('data-id');
-                    forceAdminTimeOut(docId, studentId);
-                });
-            });
-        }
-
-        function filterAdminLogs() {
-            const searchInput = document.getElementById('admin-search-input').value.toLowerCase();
-            const deptFilter = document.getElementById('admin-filter-dept').value;
-            const statusFilter = document.getElementById('admin-filter-status').value;
-            const adminBody = document.getElementById('admin-logs-body');
-
-            adminBody.innerHTML = "";
-
-            const filtered = attendanceLogs.filter(log => {
-                const matchesSearch = log.name.toLowerCase().includes(searchInput) || log.id.toLowerCase().includes(searchInput);
-                const matchesDept = deptFilter === "all" || log.dept === deptFilter;
-                
-                let matchesStatus = true;
-                if (statusFilter !== "all") {
-                    matchesStatus = (statusFilter === "Inside" && log.status === "Inside") || (statusFilter === "Timed Out" && log.status === "Timed Out");
-                }
-
-                return matchesSearch && matchesDept && matchesStatus;
-            });
-
-            if (filtered.length === 0) {
-                adminBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No logs match the current search filters.</td></tr>`;
-                return;
-            }
-
-            filtered.forEach(log => {
-                const actionButton = log.status === "Inside" 
-                    ? `<button data-docid="${log.docId}" data-id="${log.id}" class="btn-force-out px-2 py-1 text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded transition-all"><i class="fa-solid fa-right-from-bracket"></i> Force Out</button>`
-                    : `<span class="text-[10px] text-slate-400 italic">No action</span>`;
-
-                const row = `
-                    <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
-                        <td class="p-4">
-                            <div class="font-bold text-slate-900 text-xs">${log.name}</div>
-                            <div class="text-[10px] text-slate-400 font-mono mt-0.5">${log.id}</div>
-                        </td>
-                        <td class="p-4 text-slate-500 text-xs">${log.dept}</td>
-                        <td class="p-4">
-                            <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded text-[10px] font-medium">${log.purpose}</span>
-                        </td>
-                        <td class="p-4 text-slate-600 font-mono font-medium">${log.timeIn}</td>
-                        <td class="p-4 text-slate-600 font-mono font-medium">${log.timeOut}</td>
-                        <td class="p-4">${actionButton}</td>
-                    </tr>
-                `;
-                adminBody.innerHTML += row;
-            });
-
-            document.querySelectorAll('.btn-force-out').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const docId = btn.getAttribute('data-docid');
-                    const studentId = btn.getAttribute('data-id');
-                    forceAdminTimeOut(docId, studentId);
-                });
-            });
-        }
-
-        function syncStateNumbers() {
-            const insideCount = attendanceLogs.filter(log => log.status === "Inside").length;
-            const totalCount = attendanceLogs.length;
-
-            document.getElementById('student-inside-count').innerText = insideCount;
-            document.getElementById('log-count-active').innerText = insideCount;
-            document.getElementById('log-count-total').innerText = totalCount;
-
-            document.getElementById('stat-active').innerText = insideCount;
-            document.getElementById('stat-total').innerText = totalCount;
-            document.getElementById('report-preview-total').innerText = totalCount;
-        }
-
-        function updateClock() {
-            const now = new Date();
-            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const dateString = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
-            document.getElementById('live-timer').innerText = `${dateString} | ${timeString}`;
-        }
-
-        function setLogAction(action) {
-            currentLogAction = action;
-            const inBtn = document.getElementById('action-timein');
-            const outBtn = document.getElementById('action-timeout');
-
-            if (action === "Time-In") {
-                inBtn.className = "py-1.5 text-xs font-bold rounded-md bg-white text-slate-900 shadow-xs transition-all duration-150";
-                outBtn.className = "py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-all duration-150";
-            } else {
-                outBtn.className = "py-1.5 text-xs font-bold rounded-md bg-white text-slate-900 shadow-xs transition-all duration-150";
-                inBtn.className = "py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-all duration-150";
-            }
-        }
-
-        function switchView(targetRole) {
-            activeView = targetRole;
-            const studentContainer = document.getElementById('student-view-container');
-            const adminContainer = document.getElementById('admin-view-container');
-            const studentBtn = document.getElementById('toggle-student-view');
-            const adminBtn = document.getElementById('toggle-admin-view');
-
-            if (targetRole === 'student') {
-                studentContainer.classList.remove('hidden');
-                adminContainer.classList.add('hidden');
-                studentBtn.className = "px-3.5 py-1.5 text-xs font-bold rounded-md transition-all duration-200 bg-yellow-500 text-red-950 shadow-sm flex items-center gap-1";
-                adminBtn.className = "px-3.5 py-1.5 text-xs font-semibold text-red-200 rounded-md transition-all duration-200 hover:text-white flex items-center gap-1";
-                showToast("Role Switched", "Navigated back to Student portal logging mode.", "info");
-            } else {
-                studentContainer.classList.add('hidden');
-                adminContainer.classList.remove('hidden');
-                studentBtn.className = "px-3.5 py-1.5 text-xs font-semibold text-red-200 rounded-md transition-all duration-200 hover:text-white flex items-center gap-1";
-                adminBtn.className = "px-3.5 py-1.5 text-xs font-bold rounded-md transition-all duration-200 bg-yellow-500 text-red-950 shadow-sm flex items-center gap-1";
-                showToast("Administrator Mode Active", "Librarian controls and system database loaded.", "success");
-            }
-            renderLogs();
-        }
-
-        function triggerScannerUIFlash(studentId) {
-            const flash = document.getElementById('scan-flash');
-            const successView = document.getElementById('scanner-view-success');
-            const idleView = document.getElementById('scanner-view-idle');
-            const title = document.getElementById('scan-success-title');
-            const details = document.getElementById('scan-success-detail');
-
-            // Flash screen
-            flash.classList.remove('hidden');
-            flash.style.opacity = "1";
-            playSimpleBeep();
-
-            setTimeout(() => {
-                flash.style.opacity = "0";
-                setTimeout(() => flash.classList.add('hidden'), 200);
-            }, 100);
-
-            // Fetch registration identity
-            const sisProfile = studentSisDatabase[studentId];
-            if (sisProfile) {
-                const isCurrentlyInside = attendanceLogs.some(log => log.id === studentId && log.status === "Inside");
-                const resolvedAction = isCurrentlyInside ? "Time-Out" : "Time-In";
-
-                title.innerText = "Scan Successful";
-                title.className = "text-sm font-bold text-white";
-                details.innerText = `${sisProfile.name} successfully recognized. Logging standard ${resolvedAction}...`;
-                
-                successView.classList.remove('hidden');
-                idleView.classList.add('hidden');
-
-                setTimeout(async () => {
-                    await processSystemLogging(studentId, "Research & Reference", resolvedAction);
-                    successView.classList.add('hidden');
-                    idleView.classList.remove('hidden');
-                }, 1800);
-            } else {
-                // Fail verification
-                title.innerText = "Access Blocked";
-                title.className = "text-sm font-bold text-red-400";
-                details.innerText = `ID Code ${studentId} mismatch inside SIS registers.`;
-                successView.classList.remove('hidden');
-                idleView.classList.add('hidden');
-
-                setTimeout(() => {
-                    successView.classList.add('hidden');
-                    idleView.classList.remove('hidden');
-                    showToast("Authentication Denied", "Check your Student identity file or register standard details.", "error");
-                }, 1800);
-            }
-        }
-
-        function playSimpleBeep() {
-            try {
-                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const oscillator = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                
-                oscillator.type = "sine";
-                oscillator.frequency.value = 1200; // Scan chirp pitch
-                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                
-                oscillator.start();
-                oscillator.stop(audioCtx.currentTime + 0.1);
-            } catch (e) {
-                // AudioContext blocked or unsupported
-            }
-        }
-
-        function updateGeneratedQR() {
-            const inputVal = document.getElementById('generator-id-input').value.trim();
-            const tag = document.getElementById('generated-badge-tag');
-            const pixel1 = document.getElementById('qr-pixel-1');
-            const pixel2 = document.getElementById('qr-pixel-2');
-            const pixel3 = document.getElementById('qr-pixel-3');
-            const pixel4 = document.getElementById('qr-pixel-4');
-            const pixel5 = document.getElementById('qr-pixel-5');
-
-            if (inputVal) {
-                tag.innerText = `ID: ${inputVal}`;
-                const modifier = inputVal.length;
-                pixel1.setAttribute("width", (10 + modifier % 5).toString());
-                pixel2.setAttribute("x", (20 - modifier % 8).toString());
-                pixel3.setAttribute("height", (10 + modifier % 3).toString());
-                pixel4.setAttribute("y", (70 + modifier % 4).toString());
-                pixel5.setAttribute("fill", modifier % 2 === 0 ? "#800000" : "#1e293b");
-            } else {
-                tag.innerText = "ID: 2024-30474";
-            }
-        }
-
-        function printMockQR() {
-            const idValue = document.getElementById('generator-id-input').value.trim() || "2024-30474";
-            showToast("Print Job Sent", `Mock printing barcode badge for ID: ${idValue}. File sent to queue.`, "success");
-            logIntegrationActivity(`PrintQueue: Sent layout formatting blueprint for barcode badge: ${idValue}.`);
-        }
-
-        function scanCurrentGeneratedQR() {
-            const inputVal = document.getElementById('generator-id-input').value.trim();
-            if (!inputVal) {
-                showToast("QR Code is Empty", "Input ID inside generator card first.", "error");
-                return;
-            }
-            triggerScannerUIFlash(inputVal);
-        }
-
-        function logIntegrationActivity(logMsg) {
-            const logBox = document.getElementById('integration-log-list');
-            const timestamp = new Date().toTimeString().split(' ')[0];
-            const newLogDiv = document.createElement('div');
-            newLogDiv.innerText = `[${timestamp}] ${logMsg}`;
-            logBox.prepend(newLogDiv);
-        }
-
-        function triggerIntegrationDemo(type) {
-            if (type === "Security") {
-                showToast("Security Alarm Triggered", "Access terminal validated block status on database parameters.", "error");
-                logIntegrationActivity("SecurityGate: ALERT trigger. Unauthorized entrance override blocked.");
-            } else if (type === "Notification") {
-                showToast("Alerts Sync Complete", "Syllabus, SMS notifications, and librarian reports compiled successfully.", "success");
-                logIntegrationActivity("SMS-Service: Broadcast update summary report to 2 registered admins.");
-            }
-        }
-
-        function openRegistrationModal() {
-            document.getElementById('register-modal').classList.remove('hidden');
-        }
-
-        function closeRegistrationModal() {
-            document.getElementById('register-modal').classList.add('hidden');
-        }
-
-        function openExportModal() {
-            document.getElementById('report-modal').classList.remove('hidden');
-        }
-
-        function closeExportModal() {
-            document.getElementById('report-modal').classList.add('hidden');
-        }
-
-        function executeReportGeneration() {
-            const format = document.getElementById('report-format').value;
-            const scope = document.getElementById('report-scope').value;
-
-            showToast("Report Exported", `Generated and downloaded daily report for ${scope} under ${format} parameters.`, "success");
-            logIntegrationActivity(`ReportService: Printed ${format} summaries document requested for ${scope}.`);
-            closeExportModal();
-        }
-
-        function showToast(title, message, type = "success") {
-            const toast = document.getElementById('system-toast');
-            const toastTitle = document.getElementById('toast-title');
-            const toastMsg = document.getElementById('toast-msg');
-            const iconWrapper = document.getElementById('toast-icon-wrapper');
-            const icon = document.getElementById('toast-icon');
-
-            toastTitle.innerText = title;
-            toastMsg.innerText = message;
-
-            iconWrapper.className = "p-2 rounded-lg";
-            
-            if (type === "success") {
-                iconWrapper.classList.add("bg-green-500/20", "text-green-400");
-                icon.className = "fa-solid fa-circle-check text-lg";
-            } else if (type === "error") {
-                iconWrapper.classList.add("bg-red-500/20", "text-red-400");
-                icon.className = "fa-solid fa-triangle-exclamation text-lg";
-            } else {
-                iconWrapper.classList.add("bg-blue-500/20", "text-blue-400");
-                icon.className = "fa-solid fa-circle-info text-lg";
-            }
-
-            toast.classList.remove('hidden');
-            toast.classList.remove('translate-y-2');
-            toast.classList.add('translate-y-0');
-
-            setTimeout(closeToast, 4000);
-        }
-
-        function closeToast() {
-            const toast = document.getElementById('system-toast');
-            if (toast) {
-                toast.classList.add('translate-y-2');
-                setTimeout(() => toast.classList.add('hidden'), 300);
-            }
-        }
-
-        window.addEventListener('load', async () => {
-            setInterval(updateClock, 1000);
-            updateClock();
-
-            // Bind Form actions
-            document.getElementById('action-timein').addEventListener('click', () => setLogAction('Time-In'));
-            document.getElementById('action-timeout').addEventListener('click', () => setLogAction('Time-Out'));
-
-            // Toggle view panels
-            document.getElementById('toggle-student-view').addEventListener('click', () => switchView('student'));
-            document.getElementById('toggle-admin-view').addEventListener('click', () => switchView('admin'));
-
-            // Modal Toggles
-            document.getElementById('btn-open-register').addEventListener('click', openRegistrationModal);
-            document.getElementById('btn-close-register').addEventListener('click', closeRegistrationModal);
-            document.getElementById('btn-open-export').addEventListener('click', openExportModal);
-            document.getElementById('btn-close-export').addEventListener('click', closeExportModal);
-            document.getElementById('btn-cancel-export').addEventListener('click', closeExportModal);
-
-            // Execute Actions
-            document.getElementById('register-form').addEventListener('submit', handleNewRegistration);
-            document.getElementById('btn-execute-export').addEventListener('click', executeReportGeneration);
-            document.getElementById('btn-print-qr').addEventListener('click', printMockQR);
-            document.getElementById('btn-scan-qr').addEventListener('click', scanCurrentGeneratedQR);
-            document.getElementById('toast-close-btn').addEventListener('click', closeToast);
-
-            // Trigger buttons
-            document.getElementById('btn-trigger-alarm').addEventListener('click', () => triggerIntegrationDemo('Security'));
-            document.getElementById('btn-sync-alerts').addEventListener('click', () => triggerIntegrationDemo('Notification'));
-
-            // Simulation Scan Buttons
-            document.getElementById('scan-btn-1').addEventListener('click', () => triggerScannerUIFlash('2024-30474'));
-            document.getElementById('scan-btn-2').addEventListener('click', () => triggerScannerUIFlash('2025-20394'));
-
-            // Generator Input Handlers
-            document.getElementById('generator-id-input').addEventListener('keyup', updateGeneratedQR);
-
-            // Real-time searches
-            document.getElementById('admin-search-input').addEventListener('keyup', filterAdminLogs);
-            document.getElementById('admin-filter-dept').addEventListener('change', filterAdminLogs);
-            document.getElementById('admin-filter-status').addEventListener('change', filterAdminLogs);
-
-            // Submit Logs Handler
-            document.getElementById('logbook-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const idInput = document.getElementById('student-id');
-                const purposeInput = document.getElementById('visit-purpose');
-
-                const result = await processSystemLogging(idInput.value.trim(), purposeInput.value, currentLogAction);
-                if (result) {
-                    idInput.value = "";
-                }
-            });
-
-            // Initialize Security Session first, then sync Cloud databases
-            await initializeAuth();
-            onAuthStateChanged(auth, (user) => {
-                if (user) {
-                    currentUser = user;
-                    startRealtimeDatabaseSync();
-                }
-            });
-        });
-    </script>
+    <script type="module" src="app.js"></script>
 </body>
 </html>
