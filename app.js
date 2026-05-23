@@ -34,10 +34,10 @@ let currentUser = null;
 
 // EVSU Core Demo Student Dataset
 const defaultStudents = {
-    '2024-00001': { name: "Mark Anthony Labastida", dept: "College of Technology" },
+    '2024-00001': { name: "Mark Anthony Labastida", dept: "College of Information Technology" },
     '2024-00002': { name: "Sophia Marie Perez", dept: "College of Engineering" },
     '2024-00003': { name: "John Lloyd Cabigon", dept: "College of Education" },
-    '2024-00004': { name: "Alyssa Jane Alvez", dept: "College of Business" }
+    '2024-00004': { name: "Alyssa Jane Alvez", dept: "College of Hospitality Management" }
 };
 
 // Initialize Secure Authorization Module (RULE 3 compliance)
