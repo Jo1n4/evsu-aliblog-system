@@ -748,12 +748,131 @@ function closeExportModal() {
     document.getElementById('report-modal').classList.add('hidden');
 }
 
+function buildAttendanceReportRows() {
+    return attendanceLogs.map((log) => ({
+        id: log.id,
+        name: log.name,
+        department: log.dept,
+        purpose: log.purpose,
+        timeIn: log.timeIn,
+        timeOut: log.timeOut,
+        status: log.status
+    }));
+}
+
+function downloadBlob(content, fileName, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function exportAttendanceCSV(scope) {
+    const rows = buildAttendanceReportRows();
+    const header = [
+        'Student ID',
+        'Full Name',
+        'Department / College',
+        'Purpose of Visit',
+        'Time In',
+        'Time Out',
+        'Status'
+    ];
+    const csvLines = [];
+    csvLines.push(`Report Scope: ${scope}`);
+    csvLines.push(`Generated: ${new Date().toLocaleString()}`);
+    csvLines.push('');
+    csvLines.push(header.join(','));
+    rows.forEach((row) => {
+        const safe = (value) => `"${String(value).replace(/"/g, '""')}"`;
+        csvLines.push([
+            safe(row.id),
+            safe(row.name),
+            safe(row.department),
+            safe(row.purpose),
+            safe(row.timeIn),
+            safe(row.timeOut),
+            safe(row.status)
+        ].join(','));
+    });
+    const fileName = `EVSU-OC_Attendance_Report_${new Date().toISOString().slice(0,10)}.csv`;
+    downloadBlob(csvLines.join('\n'), fileName, 'text/csv;charset=utf-8;');
+    return true;
+}
+
+function exportAttendancePDF(scope) {
+    const rows = buildAttendanceReportRows();
+    const jsPDFFactory = window.jspdf?.jsPDF || window.jspdf?.default?.jsPDF;
+    if (!jsPDFFactory) {
+        showToast('PDF Library Missing', 'The PDF export library is not available right now.', 'error');
+        return false;
+    }
+
+    try {
+        const doc = new jsPDFFactory({ unit: 'pt', format: 'letter' });
+        const margin = 40;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text('EVSU-OC Library Attendance Report', margin, 50);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Scope: ${scope}`, margin, 70);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, margin, 86);
+
+        const tableHeader = ['Student ID', 'Full Name', 'Department', 'Purpose', 'Time In', 'Time Out', 'Status'];
+        let cursorY = 110;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(tableHeader.join(' | '), margin, cursorY);
+        cursorY += 14;
+        doc.setFont('helvetica', 'normal');
+
+        rows.forEach((row) => {
+            const line = [row.id, row.name, row.department, row.purpose, row.timeIn, row.timeOut, row.status].join(' | ');
+            const wrapped = doc.splitTextToSize(line, 520);
+            wrapped.forEach((chunk) => {
+                if (cursorY > 740) {
+                    doc.addPage();
+                    cursorY = 50;
+                }
+                doc.text(chunk, margin, cursorY);
+                cursorY += 13;
+            });
+        });
+
+        const pdfName = `EVSU-OC_Attendance_Report_${new Date().toISOString().slice(0,10)}.pdf`;
+        doc.save(pdfName);
+        return true;
+    } catch (error) {
+        console.error('PDF generation failed:', error);
+        showToast('Export Failed', 'Unable to generate PDF. Please try CSV instead.', 'error');
+        return false;
+    }
+}
+
 function executeReportGeneration() {
     const format = document.getElementById('report-format').value;
     const scope = document.getElementById('report-scope').value;
-    showToast("Log Compile Dispatched", `Compiled analytics log sheet saved for ${scope} under ${format} formatting layout.`, "success");
-    logIntegrationActivity(`ReportService: Printed ${format} summaries sheet requested for ${scope}.`);
-    closeExportModal();
+
+    if (attendanceLogs.length === 0) {
+        showToast('No Records', 'There are no attendance logs available to export.', 'error');
+        return;
+    }
+
+    const isExported = format === 'CSV'
+        ? exportAttendanceCSV(scope)
+        : exportAttendancePDF(scope);
+
+    if (isExported) {
+        showToast('Report Exported', `Your ${format} attendance report is downloading now.`, 'success');
+        logIntegrationActivity(`ReportService: Downloaded ${format} attendance report for ${scope}.`);
+        closeExportModal();
+    }
 }
 
 function showToast(title, message, type = "success") {
